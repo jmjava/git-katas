@@ -24,29 +24,23 @@ jobs:
         chmod +x ./test-all.sh
         ./test-all.sh
 
-  test-all-macos-bash:
+  # GitHub-hosted macOS runners have been cancelling jobs after ~15 minutes
+  # without acquiring a machine (capacity shortage). These kata tests only
+  # need bash and zsh, so run both shells on Ubuntu.
+  test-all-ubuntu-zsh:
     needs: test-all-ubuntu-bash
-    runs-on: macos-latest
-
+    runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v2
 
-    - name: Run setup scripts with Bash
-      shell: bash
-      run: |
-        chmod +x ./test-all.sh
-        echo "Test using bash"
-        ./test-all.sh -s bash
-
-  test-all-macos-zsh:
-    needs: test-all-ubuntu-bash
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v2
+    - name: Install zsh
+      run: sudo apt-get update && sudo apt-get install -y zsh
 
     - name: Run setup scripts with Zsh
       shell: bash
       run: |
+        git config --global user.name "GitHub Actions"
+        git config --global user.email "nobody@localhost"
         chmod +x ./test-all.sh
         echo "Test using zsh"
         ./test-all.sh -s zsh
